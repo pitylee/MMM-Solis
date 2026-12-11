@@ -13,14 +13,23 @@
  *   - fboundy/ha_solis_modbus, solis.yaml (https://github.com/fboundy/ha_solis_modbus)
  * 32-bit values are big-endian: the FIRST address holds the HIGH word (solax-modbus
  * order32="big"). Read-only: nothing is ever written.
+ *
+ * Transports: Modbus TCP or RTU over TCP to an RS485 gateway (host / port), or RTU on a
+ * USB RS485 adapter plugged into the mirror (protocol "rtu", device / baudRate).
  */
 const { Poller, backoff } = require("./Poller");
 const { ModbusClient, ModbusError, Protocols } = require("./ModbusClient");
+const { SerialState, validateDevice, validateBaudRate, DEFAULT_DEVICE, DEFAULT_BAUD_RATE } = require("./SerialPort");
 
 const State = {
     CONFIG_ERROR: "SOLIS_CONFIG_ERROR",
     UNREACHABLE: "SOLIS_MODBUS_UNREACHABLE",
     MODBUS_ERROR: "SOLIS_MODBUS_ERROR",
+    USB_NOT_FOUND: SerialState.NOT_FOUND,
+    USB_PERMISSION: SerialState.PERMISSION,
+    USB_NO_ANSWER: SerialState.NO_ANSWER,
+    USB_DISCONNECTED: SerialState.DISCONNECTED,
+    USB_SETUP_ERROR: SerialState.SETUP_ERROR,
 };
 
 const DEFAULT_UPDATE_INTERVAL = 30 * 1000;
@@ -160,8 +169,14 @@ function classifyModbusError(error) {
 }
 
 function validateConfig(config) {
-    if (!config.host) return "modbus source needs host";
-    if (config.protocol && !Protocols.includes(config.protocol)) return `Unknown protocol "${config.protocol}", use tcp or rtu-over-tcp`;
+    if (config.protocol && !Protocols.includes(config.protocol)) return `Unknown protocol "${config.protocol}", use tcp, rtu-over-tcp or rtu`;
+    if (config.protocol === "rtu") {
+        const problem = validateDevice(config.device == null ? DEFAULT_DEVICE : config.device)
+            || validateBaudRate(config.baudRate == null ? DEFAULT_BAUD_RATE : config.baudRate);
+        if (problem) return problem;
+    } else if (!config.host) {
+        return "modbus source needs host (or protocol \"rtu\" with a USB RS485 adapter)";
+    }
     if (config.addressOffset != null && !Number.isInteger(config.addressOffset)) return "addressOffset must be a whole number (usually 0 or -1)";
     return null;
 }
@@ -178,13 +193,16 @@ class ModbusFetcher extends Poller {
             unitId: config.unitId == null ? DEFAULT_UNIT_ID : config.unitId,
             protocol: config.protocol || "tcp",
             timeout: config.requestTimeout || 5000,
+            device: config.device == null ? DEFAULT_DEVICE : config.device,
+            baudRate: config.baudRate == null ? DEFAULT_BAUD_RATE : config.baudRate,
         };
         this.addressOffset = Number.isInteger(config.addressOffset) ? config.addressOffset : 0;
         this.requestGap = Math.max(0, config.requestGap == null ? DEFAULT_REQUEST_GAP : config.requestGap);
         this.invertGridPower = config.invertGridPower === true;
         this.maxRead = Math.max(1, Math.min(100, config.maxRead || DEFAULT_MAX_READ));
         this.updateInterval = Math.max(MIN_UPDATE_INTERVAL, config.updateInterval || DEFAULT_UPDATE_INTERVAL);
-        this.createClient = options.createClient || ((clientOptions) => new ModbusClient(clientOptions));
+        // options.createPort: the serial layer for protocol "rtu" (tests inject a fake; default: TtySerialPort)
+        this.createClient = options.createClient || ((clientOptions) => new ModbusClient({ ...clientOptions, createPort: options.createPort }));
         this.sleep = options.sleep || sleep;
         this.now = options.now || (() => Date.now());
     }
@@ -203,7 +221,9 @@ class ModbusFetcher extends Poller {
                 values.forEach((value, j) => registers[read.kind].set(read.start + j, value));
             }
         } finally {
-            client.close(); // one connection per round: Solis loggers accept a single client
+            // One connection per round: Solis loggers accept a single client, and a USB adapter
+            // that was unplugged and plugged back in is simply opened again next round.
+            client.close();
         }
         return registers;
     }

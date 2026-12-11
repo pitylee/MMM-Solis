@@ -40,5 +40,10 @@
   "SOLIS_HA_NO_TOKEN": "Home Assistant token missing",
   "SOLIS_HA_AUTH_ERROR": "Home Assistant token invalid",
   "SOLIS_HA_UNREACHABLE": "Home Assistant unreachable",
-  "SOLIS_HA_NO_DATA": "No Solis data in Home Assistant"
+  "SOLIS_HA_NO_DATA": "No Solis data in Home Assistant",
+  "SOLIS_USB_NOT_FOUND": "USB RS485 adapter not found",
+  "SOLIS_USB_PERMISSION": "No access to the USB adapter, add the MagicMirror user to the dialout group",
+  "SOLIS_USB_NO_ANSWER": "No answer from the inverter on RS485",
+  "SOLIS_USB_DISCONNECTED": "USB RS485 adapter disconnected",
+  "SOLIS_USB_SETUP_ERROR": "Could not set up the USB RS485 adapter"
 }

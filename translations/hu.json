@@ -40,5 +40,10 @@
   "SOLIS_HA_NO_TOKEN": "Hiányzik a Home Assistant token",
   "SOLIS_HA_AUTH_ERROR": "Érvénytelen Home Assistant token",
   "SOLIS_HA_UNREACHABLE": "A Home Assistant nem érhető el",
-  "SOLIS_HA_NO_DATA": "Nincs Solis adat a Home Assistantban"
+  "SOLIS_HA_NO_DATA": "Nincs Solis adat a Home Assistantban",
+  "SOLIS_USB_NOT_FOUND": "Az USB RS485 adapter nem található",
+  "SOLIS_USB_PERMISSION": "Nincs hozzáférés az USB adapterhez, a MagicMirror felhasználót add a dialout csoporthoz",
+  "SOLIS_USB_NO_ANSWER": "Az inverter nem válaszol RS485-ön",
+  "SOLIS_USB_DISCONNECTED": "Az USB RS485 adapter lecsatlakozott",
+  "SOLIS_USB_SETUP_ERROR": "Az USB RS485 adapter nem állítható be"
 }

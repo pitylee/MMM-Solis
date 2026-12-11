@@ -40,5 +40,10 @@
   "SOLIS_HA_NO_TOKEN": "Lipsește tokenul Home Assistant",
   "SOLIS_HA_AUTH_ERROR": "Token Home Assistant invalid",
   "SOLIS_HA_UNREACHABLE": "Home Assistant nu poate fi accesat",
-  "SOLIS_HA_NO_DATA": "Nu există date Solis în Home Assistant"
+  "SOLIS_HA_NO_DATA": "Nu există date Solis în Home Assistant",
+  "SOLIS_USB_NOT_FOUND": "Adaptorul USB RS485 nu a fost găsit",
+  "SOLIS_USB_PERMISSION": "Fără acces la adaptorul USB, adăugați utilizatorul MagicMirror în grupul dialout",
+  "SOLIS_USB_NO_ANSWER": "Invertorul nu răspunde pe RS485",
+  "SOLIS_USB_DISCONNECTED": "Adaptorul USB RS485 a fost deconectat",
+  "SOLIS_USB_SETUP_ERROR": "Adaptorul USB RS485 nu a putut fi configurat"
 }

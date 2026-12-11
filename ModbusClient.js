@@ -5,23 +5,26 @@
  * By Beh (hello@beh.wtf), Solis port by pitylee
  * MIT Licensed.
  *
- * Speaks Modbus TCP (MBAP header) and RTU-over-TCP (an RTU frame with CRC, carried
- * over a plain TCP socket, as some RS485 to Ethernet adapters do). Only function
+ * Speaks Modbus TCP (MBAP header), RTU-over-TCP (an RTU frame with CRC, carried
+ * over a plain TCP socket, as some RS485 to Ethernet adapters do) and RTU on a USB
+ * RS485 adapter plugged into the mirror (protocol "rtu", see SerialPort.js). Only function
  * codes 3 (read holding registers) and 4 (read input registers) exist here: this
  * client cannot write a register.
  */
 const net = require("net");
+const { TtySerialPort, SerialState } = require("./SerialPort");
 
 const FunctionCode = { holding: 3, input: 4 };
-const Protocols = ["tcp", "rtu-over-tcp"];
+const Protocols = ["tcp", "rtu-over-tcp", "rtu"];
 const MAX_REGISTERS_PER_READ = 125; // Modbus protocol limit for one read
 
 class ModbusError extends Error {
-    constructor(message, { code = null, network = false } = {}) {
+    constructor(message, { code = null, network = false, state = null } = {}) {
         super(message);
         this.name = "ModbusError";
         this.code = code; // Modbus exception code, if the device answered with one
         this.network = network;
+        if (state) this.state = state; // a more precise error state (USB adapter)
     }
 }
 
@@ -107,9 +110,13 @@ function parsePdu(pdu, kind, count) {
 }
 
 class ModbusClient {
-    constructor({ host, port = 502, unitId = 247, protocol = "tcp", timeout = 5000 } = {}) {
+    constructor({ host, port = 502, unitId = 247, protocol = "tcp", timeout = 5000, device, baudRate, createPort } = {}) {
         if (!Protocols.includes(protocol)) throw new ModbusError(`Unknown protocol ${protocol}`);
         this.host = host;
+        this.device = device;
+        this.baudRate = baudRate;
+        // The serial layer is injectable: anything with open(), write(buffer), close() and data / error / close events
+        this.createPort = createPort || ((options) => new TtySerialPort(options));
         this.port = port;
         this.unitId = unitId;
         this.protocol = protocol;
@@ -121,6 +128,7 @@ class ModbusClient {
     }
 
     connect() {
+        if (this.protocol === "rtu") return this.openSerial();
         return new Promise((resolve, reject) => {
             const socket = net.createConnection({ host: this.host, port: this.port });
             const timer = setTimeout(() => {
@@ -141,6 +149,15 @@ class ModbusClient {
                 reject(new ModbusError(`Connect to ${this.host}:${this.port} failed: ${error.code || error.message}`, { network: true }));
             });
         });
+    }
+
+    async openSerial() {
+        const port = this.createPort({ device: this.device, baudRate: this.baudRate });
+        await port.open();
+        this.socket = port;
+        port.on("data", (chunk) => this.onData(chunk));
+        port.on("error", (error) => this.fail(error instanceof ModbusError ? error : new ModbusError(error.message, { network: true, state: error.state })));
+        port.on("close", () => this.fail(new ModbusError(`${this.device} disconnected`, { network: true, state: SerialState.DISCONNECTED })));
     }
 
     fail(error) {
@@ -181,7 +198,7 @@ class ModbusClient {
     }
 
     readRegisters(kind, address, count) {
-        if (!this.socket) return Promise.reject(new ModbusError("Not connected", { network: true }));
+        if (!this.socket) return Promise.reject(new ModbusError("Not connected", { network: true, state: this.protocol === "rtu" ? SerialState.DISCONNECTED : null }));
         if (this.pending) return Promise.reject(new ModbusError("A request is already in flight"));
         if (!Number.isInteger(count) || count < 1 || count > MAX_REGISTERS_PER_READ) {
             return Promise.reject(new ModbusError(`Invalid register count ${count}`));
@@ -193,7 +210,7 @@ class ModbusClient {
             const timer = setTimeout(() => {
                 this.pending = null;
                 this.buffer = Buffer.alloc(0);
-                reject(new ModbusError(`No answer for ${kind} ${address} x${count}`, { network: true }));
+                reject(new ModbusError(`No answer for ${kind} ${address} x${count}`, { network: true, state: this.protocol === "rtu" ? SerialState.NO_ANSWER : null }));
             }, this.timeout);
             this.pending = { resolve, reject, kind, count, transactionId: this.transactionId, timer };
             this.buffer = Buffer.alloc(0);
@@ -205,7 +222,12 @@ class ModbusClient {
         if (this.pending) this.fail(new ModbusError("Connection closed", { network: true }));
         if (this.socket) {
             this.socket.removeAllListeners("close");
-            this.socket.destroy();
+            if (this.protocol === "rtu") {
+                this.socket.removeAllListeners("data");
+                this.socket.on("error", () => {}); // a late error from a closed port is not news
+                this.socket.close();
+            }
+            else this.socket.destroy();
         }
         this.socket = null;
     }

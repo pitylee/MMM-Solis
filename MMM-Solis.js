@@ -12,7 +12,7 @@ Module.register("MMM-Solis", {
     defaults: {
         name: "MMM-Solis",
         header: null,
-        source: "cloud", // "cloud" | "modbus" | "homeassistant", see README
+        source: "cloud", // "cloud" | "usb" | "modbus" | "homeassistant", see README
         // cloud (SolisCloud API v2)
         keyId: null, // prefer the SOLIS_KEY_ID environment variable or keyIdFile, see README
         keyIdEnv: "SOLIS_KEY_ID",
@@ -23,13 +23,16 @@ Module.register("MMM-Solis", {
         inverterSn: null, // empty: the first inverter of the account
         inverterId: null,
         baseUrl: "https://www.soliscloud.com:13333",
-        updateInterval: null, // default per source: cloud 5 min, modbus and homeassistant 30 s
+        updateInterval: null, // default per source: cloud 5 min, usb, modbus and homeassistant 30 s
         invertGridPower: false, // cloud and modbus: flip the grid sign if your meter reports the other way
-        // modbus
+        // usb (a USB RS485 adapter on the mirror; the same as source "modbus" with protocol "rtu")
+        device: "/dev/ttyUSB0", // or a stable /dev/serial/by-id/... path
+        baudRate: 9600, // 8N1
+        // modbus (and usb: unitId, maxRead, requestGap, addressOffset)
         host: null,
         port: 502,
         unitId: 1,
-        protocol: "tcp", // "tcp" | "rtu-over-tcp"
+        protocol: "tcp", // "tcp" | "rtu-over-tcp" | "rtu" (USB RS485 adapter)
         addressOffset: 0, // added to every register address; -1 if your logger counts from 1
         maxRead: 40,
         requestGap: 200, // ms of quiet time between two reads; Solis loggers drop requests sent back to back

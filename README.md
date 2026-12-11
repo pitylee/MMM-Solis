@@ -11,7 +11,7 @@ The module has the following features:
 * Show live data of a Solis hybrid inverter: inverter state, solar (PV) power, load, grid import/export, battery charge and power
 * Show today's and the total energy yield
 * Send power data to [MMM-EnergyMonitor](https://github.com/deg0nz/MMM-EnergyMonitor) (see below)
-* Three data sources: the SolisCloud API, the inverter itself over Modbus (read-only), or Home Assistant (see [Data sources](#data-sources))
+* Four data sources: the SolisCloud API, a USB RS485 adapter on the mirror, the inverter over Modbus through a network gateway (both read-only), or Home Assistant (see [Data sources](#data-sources))
 
 Translations: English, Hungarian, Romanian.
 
@@ -30,11 +30,12 @@ git clone https://github.com/pitylee/MMM-Solis.git
 
 ## Data sources
 
-Pick one with `source`. All three fill the same table, use the same signs and show problems the same way.
+Pick one with `source`. All of them fill the same table, use the same signs and show problems the same way.
 
 | `source` | Reads from | Needs | Default `updateInterval`
 |--------- |----------- |------ |------------------------
 | `cloud` (default) | SolisCloud API | Internet, a SolisCloud API KeyID and KeySecret | 5 minutes (minimum 1 minute)
+| `usb` | The inverter itself, over Modbus RTU through a USB RS485 adapter plugged into the mirror | A USB RS485 adapter wired to the inverter's COM port, the MagicMirror user in the `dialout` group | 30 seconds (minimum 5 seconds)
 | `modbus` | The inverter itself, over Modbus on your LAN | An RS485-to-Ethernet gateway on the inverter's COM port, or a logger that speaks Modbus TCP | 30 seconds (minimum 5 seconds)
 | `homeassistant` | Your Home Assistant, over its REST API | Home Assistant with the inverter already in it, a long-lived token | 30 seconds (minimum 10 seconds)
 
@@ -43,7 +44,8 @@ Signs follow MMM-EnergyMonitor on every source: battery power is positive when c
 ### Which source to pick
 
 * **cloud** works without any wiring, but SolisCloud only refreshes the inverter's values every few minutes.
-* **modbus** is the freshest and needs no internet, but needs a gateway on the COM port (see [RS485 wiring](#rs485-wiring-solis-com-port)).
+* **usb** is the freshest and needs no internet and no network gateway: a cheap USB RS485 adapter in the mirror and a cable to the inverter's COM port (see [USB RS485 adapter](#usb-rs485-adapter)). Works when the mirror is within cable reach of the inverter.
+* **modbus** is just as fresh, through an RS485-to-Ethernet gateway on the COM port (see [RS485 wiring](#rs485-wiring-solis-com-port)), for a mirror that is far from the inverter.
 * **homeassistant** is the easy choice when Home Assistant already reads the inverter (for example with [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) or [solis-sensor](https://github.com/hultenvp/solis-sensor)): the module then makes no connection to the inverter at all.
 
 ### Cloud
@@ -126,7 +128,7 @@ The module reads the inverter's **input registers** (function code 4) in the 330
 | `host` | *Required.* IP address or host name of the gateway / logger | `null`
 | `port` | TCP port | `502`
 | `unitId` | Modbus unit (slave) address of the inverter | `1`
-| `protocol` | `tcp` (Modbus TCP) or `rtu-over-tcp` (raw RTU frames over a TCP socket, for "transparent" gateways) | `tcp`
+| `protocol` | `tcp` (Modbus TCP) or `rtu-over-tcp` (raw RTU frames over a TCP socket, for "transparent" gateways); `rtu` is the [USB RS485 adapter](#usb-rs485-adapter) | `tcp`
 | `addressOffset` | Added to every register address on the wire. Use `-1` only if your gateway counts from 1 | `0`
 | `maxRead` | Most registers per read request (1 to 100) | `40`
 | `requestGap` | Milliseconds between two requests of one round | `200`
@@ -165,6 +167,52 @@ The Solis hybrids have a round 4-pin **COM** port for the data logger stick. The
 Serial settings: **9600 baud, 8 data bits, no parity, 1 stop bit (8N1)**, inverter address 1. Wire A to A and B to B on the gateway (if nothing comes back, swap A and B), share GND, and leave the +5 V pin unconnected. Configure the gateway as a Modbus TCP server (`protocol: "tcp"`) or as a transparent TCP server (`protocol: "rtu-over-tcp"`).
 
 **Check the pinout against your inverter's installation manual before wiring.** The S6-EH3P also has RS485 terminals for the meter and the battery BMS: those are separate buses, do not connect the gateway there.
+
+### USB RS485 adapter
+
+`source: "usb"` reads the inverter through a USB RS485 adapter plugged into the mirror itself (for example a Raspberry Pi): Modbus RTU, the same registers and the same read-only requests as the [Modbus](#modbus) source, without a network gateway. It is the same as `source: "modbus"` with `protocol: "rtu"`.
+
+No native code is needed: the module sets the port up with the system's `stty` (raw, 8N1, no flow control) and reads it with Node.js itself.
+
+**Wiring.** Same COM port pins as [above](#rs485-wiring-solis-com-port): pin 3 (A, +) to the adapter's A (sometimes marked D+ or 485+), pin 4 (B, -) to B (D-, 485-), pin 2 (GND) to the adapter's GND if it has one, pin 1 (+5 V) not connected. If the inverter does not answer, swap A and B first. The COM port is then taken by the adapter, so the Solis WiFi/LAN logger stick cannot stay in it at the same time.
+
+**Permissions.** On Raspberry Pi OS and most Linux systems the adapter (`/dev/ttyUSB0`) belongs to the `dialout` group. Add the user that runs MagicMirror² to it, then log out and in (or restart the pm2 / systemd service):
+
+```bash
+sudo usermod -aG dialout $USER
+```
+
+Without it the module shows "No access to the USB adapter, add the MagicMirror user to the dialout group".
+
+**A stable device name.** `/dev/ttyUSB0` can become `/dev/ttyUSB1` after a reboot or when another USB serial device is plugged in. The path under `/dev/serial/by-id/` stays the same for the same adapter:
+
+```bash
+ls -l /dev/serial/by-id/
+```
+
+The module opens the port again every round, so pulling the adapter out and plugging it back in needs no restart: it shows "USB RS485 adapter disconnected" or "not found" meanwhile and reads again once the adapter is back.
+
+| Option | Description | Default
+|------- |------------ |-------
+| `device` | The adapter, a path under `/dev/` (`/dev/ttyUSB0`, `/dev/ttyACM0`, `/dev/serial/by-id/...`) | `/dev/ttyUSB0`
+| `baudRate` | Serial speed (1200, 2400, 4800, 9600, 19200, 38400, 57600 or 115200); always 8N1 | `9600`
+| `unitId` | Modbus address of the inverter | `1`
+| `requestTimeout` | Milliseconds to wait for an answer | `5000`
+| `requestGap`, `maxRead`, `addressOffset`, `invertGridPower`, `updateInterval` | As for the [Modbus](#modbus) source | 
+
+```js
+{
+    module: "MMM-Solis",
+    position: "top_right",
+    config: {
+        source: "usb",
+        device: "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_A50285BI-if00-port0", // or "/dev/ttyUSB0"
+        baudRate: 9600,
+        unitId: 1,
+        showBatteryDisplay: true,
+    }
+}
+```
 
 ### Home Assistant
 
@@ -226,7 +274,7 @@ Units are read from each entity (W, kW, MW; Wh, kWh, MWh). A missing, `unavailab
 
 | Option | Description | Default
 |------- |------------ |-------
-| `source` | `cloud`, `modbus` or `homeassistant` | `cloud`
+| `source` | `cloud`, `usb`, `modbus` or `homeassistant` | `cloud`
 | `showBatteryDisplay` | Show a battery next to the table | `false`
 | `batteryStyle` | `cabinet`: a drawn battery cabinet with the charge % on its front, filled from the bottom and coloured by level, with an arrow for charging (up) or discharging (down); unknown charge shows an empty cabinet with `-`. `bar`: a compact battery drawn with CSS | `cabinet`
 | `batteryThresholds` | Charge levels for the fill colour (with `colors` on): below `low` red, below `high` yellow, otherwise green | `{ low: 20, high: 60 }`
@@ -257,9 +305,14 @@ The module shows the problem in place of (or under) the data:
 | SolisCloud unreachable | No network, a timeout or a SolisCloud server error
 | No inverter on this SolisCloud account | The account has no inverter, or `inverterSn` / `inverterId` is wrong
 | SolisCloud API error | Any other error; set `debug: true` and check the MagicMirror² log
-| Solis module configuration error | A required option is missing or wrong (`host`, `protocol`, `addressOffset` for modbus, `haUrl` for homeassistant); the log says which
+| Solis module configuration error | A required option is missing or wrong (`host`, `protocol`, `addressOffset` for modbus, `device` / `baudRate` for usb, `haUrl` for homeassistant); the log says which
 | Inverter unreachable over Modbus | No TCP connection to `host`:`port`, or no answer within `requestTimeout`; check the address, `protocol`, `unitId` and the A/B wiring
-| Modbus read error | The inverter answered with a Modbus exception; check `unitId` and `addressOffset`
+| Modbus read error | The inverter answered with a Modbus exception or a damaged frame (CRC error on RS485); check `unitId`, `addressOffset` and the wiring
+| USB RS485 adapter not found | Nothing at `device`; check `ls /dev/ttyUSB* /dev/serial/by-id/`
+| No access to the USB adapter, add the MagicMirror user to the dialout group | The MagicMirror² user may not open `device`; see [Permissions](#usb-rs485-adapter)
+| No answer from the inverter on RS485 | The adapter works but the inverter stays silent within `requestTimeout`; check A/B (swap them), `unitId` and `baudRate`
+| USB RS485 adapter disconnected | The adapter was pulled out during a read; it is opened again next round
+| Could not set up the USB RS485 adapter | `device` is not a serial port, or `stty` failed; the log says why
 | Home Assistant token missing | No token in `HA_TOKEN`, the token file or `haToken`
 | Home Assistant token invalid | Home Assistant answered 401 / 403; create a new long-lived token
 | Home Assistant unreachable | No network, a timeout or a Home Assistant server error; check `haUrl`
@@ -286,6 +339,7 @@ Assumed, please report if your inverter disagrees:
 * `requestGap` of 200 ms between Modbus requests (a safe default for slow RS485 gateways, not a documented requirement).
 * The COM port **pinout and serial settings** above (community-published, not from the S6-EH3P manual).
 * The Home Assistant prefix `solis`: it is whatever name you gave the solax-modbus hub.
+* **The USB RS485 transport as a whole is untested on a real adapter and a real inverter.** Its tests use a fake serial port and fake system calls. In particular, that `stty` plus Node.js `tty.ReadStream` on the adapter's tty behaves on Raspberry Pi OS as it does on other Linux systems, that common CH340 / FTDI / CP2102 adapters switch the RS485 direction on their own fast enough for the inverter's answer, and that 9600 8N1 at unit 1 is what the S6-EH3P COM port uses.
 
 ## Development
 
@@ -293,7 +347,7 @@ Assumed, please report if your inverter disagrees:
 npm test
 ```
 
-The tests use fixtures only (`test/fixtures`): SolisCloud answers shaped after the public integrations, Modbus register snapshots of an S6-EH3P (day and night), and Home Assistant state answers. The Modbus tests run against a small fake Modbus server on `127.0.0.1` (`test/helpers/fakeModbusServer.js`, Modbus TCP and RTU over TCP). No network, no real inverter, no real SolisCloud account, no real Home Assistant and no real key or token.
+The tests use fixtures only (`test/fixtures`): SolisCloud answers shaped after the public integrations, Modbus register snapshots of an S6-EH3P (day and night), and Home Assistant state answers. The Modbus tests run against a small fake Modbus server on `127.0.0.1` (`test/helpers/fakeModbusServer.js`, Modbus TCP and RTU over TCP); the USB tests use a fake serial port (`test/helpers/fakeSerialPort.js`) and never open a `/dev` device or run `stty`. No network, no real inverter, no real SolisCloud account, no real Home Assistant and no real key or token.
 
 ## Issues
 
