@@ -1,0 +1,204 @@
+
+{% if not (config.hidden | default(false)) %}
+    <div class="solis-wrapper{% if not config.colors %} solis-no-colors{% endif %}{% if currentData == null %} small light dimmed{% endif %}"
+        style="width: {{ config.width }}; float: right;"
+    >
+        {% if config.showBatteryDisplay and currentData != null and config.batteryStyle != "bar" %}
+            {% set flowColor = ("#9BC53D" if battery.flow == "charging" else "#F2C230") if config.colors else "#555555" %}
+            <div class="solis-battery-container solis-cabinet{% if battery.flow %} solis-cabinet-{{ battery.flow }}{% endif %}">
+                <svg class="solis-cabinet-svg" viewBox="0 0 140 220" role="img"
+                     aria-label="{{ translate("BATTERY_CHARGE") }}: {% if battery.known %}{{ battery.charge }}%{% else %}-{% endif %}">
+                    <defs>
+                        <linearGradient id="solis-cabinet-front-{{ identifier }}" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#FAFAFA"></stop>
+                            <stop offset="0.55" stop-color="#F0F0F0"></stop>
+                            <stop offset="1" stop-color="#DCDCDC"></stop>
+                        </linearGradient>
+                        <linearGradient id="solis-cabinet-side-{{ identifier }}" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0" stop-color="#C9C9C9"></stop>
+                            <stop offset="0.7" stop-color="#DADADA"></stop>
+                            <stop offset="1" stop-color="#EDEDED"></stop>
+                        </linearGradient>
+                        <clipPath id="solis-cabinet-clip-{{ identifier }}">
+                            <rect x="38" y="44" width="82" height="152" rx="6"></rect>
+                        </clipPath>
+                    </defs>
+                    {# Side face, seen in a slight 3/4 view: recessed connector notch and the status LED #}
+                    <path class="solis-cabinet-side" style="fill: url(#solis-cabinet-side-{{ identifier }})"
+                          d="M28 8 L10 12.5 Q4 13.5 4 20 L4 205 Q4 211 10 211.6 L28 214 Z"></path>
+                    <path class="solis-cabinet-edge" d="M5 205 Q5 210.4 10 211 L28 213.4"></path>
+                    <rect class="solis-cabinet-notch" x="7.5" y="27" width="13" height="34" rx="2"></rect>
+                    <rect class="solis-cabinet-socket" x="10.5" y="31" width="7" height="5" rx="1"></rect>
+                    <circle class="solis-cabinet-plug" cx="14" cy="49" r="3.4"></circle>
+                    <rect class="solis-cabinet-led" x="11" y="67" width="6" height="2.6" rx="1.3"
+                          {% if battery.flow == "charging" or battery.flow == "discharging" %}style="fill: {{ flowColor }}"{% endif %}></rect>
+                    {# Front panel #}
+                    <rect class="solis-cabinet-front" style="fill: url(#solis-cabinet-front-{{ identifier }})"
+                          x="22" y="6" width="114" height="208" rx="12"></rect>
+                    <rect class="solis-cabinet-mark" x="68" y="22" width="22" height="4" rx="2"></rect>
+                    {# Level window rising from the bottom #}
+                    <rect class="solis-cabinet-window" x="38" y="44" width="82" height="152" rx="6"></rect>
+                    {% if battery.known and battery.fill.height > 0 %}
+                        <g clip-path="url(#solis-cabinet-clip-{{ identifier }})">
+                            <rect class="solis-cabinet-fill" x="{{ battery.fill.x }}" y="{{ battery.fill.y }}" width="{{ battery.fill.width }}" height="{{ battery.fill.height }}" style="fill: {{ battery.color }}"></rect>
+                            <rect class="solis-cabinet-level" x="{{ battery.fill.x }}" y="{{ battery.fill.y }}" width="{{ battery.fill.width }}" height="2"></rect>
+                        </g>
+                    {% endif %}
+                    <rect class="solis-cabinet-window-edge" x="38" y="44" width="82" height="152" rx="6"></rect>
+                    <text class="solis-cabinet-label" x="79" y="128" text-anchor="middle">{{ battery.label }}{% if battery.known %}<tspan class="solis-cabinet-percent" dx="1">%</tspan>{% endif %}</text>
+                    {% if battery.flow == "charging" %}
+                        <path class="solis-cabinet-arrow" d="M79 142 L89 156 L69 156 Z" style="fill: {{ flowColor }}"></path>
+                    {% elif battery.flow == "discharging" %}
+                        <path class="solis-cabinet-arrow" d="M69 142 L89 142 L79 156 Z" style="fill: {{ flowColor }}"></path>
+                    {% endif %}
+                </svg>
+            </div>
+        {% elif config.showBatteryDisplay and currentData != null and currentData.battery and currentData.battery.batterySoc is number %}
+            <div class="solis-battery-container">
+                <div class="solis-battery-wrapper">
+                    <div class="battery-container">
+                        <div class="battery-cap"></div>
+                        <div class="battery-shell">
+                            <div class="battery-fill" style="height: {{ battery.charge }}%; background: {{ battery.color }};"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="solis-table-container">
+            {% if currentData == null and error != null %}
+                <span class="solis-error">{{ translate(error) }}</span>{{ config.placeholder }}
+            {% elif currentData == null %}
+                {{ translate("LOADING") }}{{ config.placeholder }}
+            {% elif (config.showData.table | default(true)) %}
+                <table>
+                    <tbody>
+                    {% if (config.showData.battery | default(false)) and currentData.battery and currentData.battery.batterySoc is number %}
+                        <tr>
+                            <td>{{ translate("BATTERY_CHARGE") }}: </td>
+                            <td>
+                                <span class="subinfo">
+                                    <span class="icon">⚡ </span>
+                                </span>
+                                {{ currentData.battery.batterySoc }}%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>{{ translate("BATTERY_POWER") }}: </td>
+                            <td>
+                                {% if currentData.battery.batteryChargeDischargePower is number %}
+                                    {% if currentData.battery.batteryChargeDischargePower < 0 %}
+                                        <span class="subinfo discharging">
+                                            <span class="icon">🔋 </span>
+                                            {% if not (config.showData.iconsOnly | default(true)) %}
+                                                {{ translate("BATTERY_DISCHARGING") }}
+                                            {% endif %}
+                                        </span>
+                                    {% elif currentData.battery.batteryChargeDischargePower > 0 %}
+                                        <span class="subinfo charging">
+                                            <span class="icon">🪫 </span>
+                                            {% if not (config.showData.iconsOnly | default(true)) %}
+                                                {{ translate("BATTERY_CHARGING") }}
+                                            {% endif %}
+                                        </span>
+                                    {% endif %}
+                                    {{ getWattString(currentData.battery.batteryChargeDischargePower) }}
+                                {% else %}
+                                    {{ config.placeholder }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% if (config.showData.inverter | default(false)) %}
+                        <tr>
+                            <td>{{ translate("INVERTER_STATE") }}: </td>
+                            <td>
+                                {% if currentData.inverter and currentData.inverter.inverterState %}
+                                    {{ translate(currentData.inverter.inverterState) }}
+                                {% else %}
+                                    {{ config.placeholder }}
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>{{ translate("PV_POWER") }}: </td>
+                            <td>
+                                {% if currentData.inverter and currentData.inverter.pvPower is number %}
+                                    <span class="subinfo">
+                                        <span class="icon">☀️ </span>
+                                    </span>
+                                    {{ getWattString(currentData.inverter.pvPower) }}
+                                {% else %}
+                                    {{ config.placeholder }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% if (config.showData.load | default(false)) %}
+                        <tr>
+                            <td>{{ translate("LOAD_POWER") }}: </td>
+                            <td>
+                                {% if currentData.load and currentData.load.loadPower is number %}
+                                    {{ getWattString(currentData.load.loadPower) }}
+                                {% else %}
+                                    {{ config.placeholder }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% if (config.showData.powerMeter | default(false)) and currentData.powerMeter and currentData.powerMeter.activePower is number %}
+                        <tr>
+                            <td>
+                                {% if currentData.powerMeter.activePower < 0 %}
+                                    {{ translate("POWER_METER_CONSUMING") }}:
+                                {% else %}
+                                    {{ translate("POWER_METER_BACKFEEDING") }}:
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if currentData.powerMeter.activePower < 0 %}
+                                    <span class="subinfo">
+                                        <span class="icon">⚡ </span>
+                                    </span>
+                                {% else %}
+                                    <span class="subinfo">
+                                        <span class="icon">☀️ </span>
+                                    </span>
+                                {% endif %}
+                                {{ getWattString(currentData.powerMeter.activePower) }}
+                            </td>
+                        </tr>
+                    {% endif %}
+
+                    {% if (config.showData.yield | default(false)) and currentData.yield %}
+                        <tr>
+                            <td>{{ translate("YIELD_TODAY") }}: </td>
+                            <td>{{ getEnergyString(currentData.yield.today) }}</td>
+                        </tr>
+                        <tr>
+                            <td>{{ translate("YIELD_TOTAL") }}: </td>
+                            <td>{{ getEnergyString(currentData.yield.cumulative) }}</td>
+                        </tr>
+                    {% endif %}
+
+                    <tr>
+                        <td colspan="2">
+                            {% if error != null %}
+                                <small class="solis-error"><i>{{ translate(error) }}</i></small>
+                            {% elif lastUpdate %}
+                                <small><i>{{ translate("LAST_UPDATE") }}: {{ lastUpdate }}</i></small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+{% endif %}

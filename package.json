@@ -1,0 +1,33 @@
+{
+  "name": "mmm-solis",
+  "version": "1.0.0",
+  "description": "MagicMirror module to show live data of Solis hybrid inverters and their battery, from SolisCloud, local Modbus or Home Assistant",
+  "main": "MMM-Solis.js",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pitylee/MMM-Solis.git"
+  },
+  "keywords": [
+    "magicmirror",
+    "solis",
+    "solar",
+    "inverter",
+    "battery",
+    "modbus",
+    "home-assistant",
+    "energy"
+  ],
+  "author": "Beh",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/pitylee/MMM-Solis/issues"
+  },
+  "homepage": "https://github.com/pitylee/MMM-Solis#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

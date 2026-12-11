@@ -1,0 +1,125 @@
+/* MMM-Solis styles. The "bar" battery is drawn with plain CSS, no image. */
+
+.solis-wrapper {
+    color: var(--color-text);
+    font-weight: normal;
+    box-sizing: border-box !important;
+
+    display: flex; /* Use flexbox for layout */
+    align-items: flex-start; /* Align items to the top */
+    gap: 5px; /* Add some spacing between the battery and table */
+}
+
+.solis-table-container {
+    width: 100%;
+}
+
+.solis-table-container table {
+    flex: 1; /* Allow the table to take remaining space */
+    height: auto; /* Auto height */
+}
+
+.solis-table-container table .subinfo {
+    font-size: 10px;
+    font-style: italic;
+}
+
+.solis-table-container table .subinfo .icon {
+    font-size: 20px;
+    font-style: normal !important;
+}
+
+.solis-table-container table tr {
+    border-bottom: 1px solid rgba(255,255,255, .5);
+}
+
+/* Colors (config.colors) */
+.solis-wrapper .subinfo.charging { color: #CDEE69; }
+.solis-wrapper .subinfo.discharging { color: #FFE377; }
+.solis-wrapper .solis-error { color: #E09690; }
+.solis-wrapper.solis-no-colors .subinfo.charging,
+.solis-wrapper.solis-no-colors .subinfo.discharging,
+.solis-wrapper.solis-no-colors .solis-error { color: inherit; }
+
+/* Battery type standing (batteryStyle: "bar"): a plain drawn battery, no image */
+
+.solis-battery-wrapper {
+    position: relative;
+    flex: 0 0 auto;
+    width: 75px;
+    height: 160px;
+}
+
+.solis-battery-wrapper .battery-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.solis-battery-wrapper .battery-cap {
+    width: 40%;
+    height: 8px;
+    margin: 0 auto;
+    border-radius: 3px 3px 0 0;
+    background: #BBBBBB;
+}
+
+.solis-battery-wrapper .battery-shell {
+    position: relative;
+    box-sizing: border-box;
+    height: calc(100% - 8px);
+    border: 3px solid #BBBBBB;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.solis-battery-wrapper .battery-fill {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    opacity: 0.9;
+}
+
+/* Battery cabinet (batteryStyle: "cabinet"): an off-white cabinet like the product, with a level window */
+.solis-cabinet {
+    flex: 0 0 40%;
+    max-width: 220px;
+}
+
+.solis-cabinet-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.solis-cabinet-side { stroke: #B5B5B5; stroke-width: 0.6; stroke-linejoin: round; }
+.solis-cabinet-edge { fill: none; stroke: #9E9E9E; stroke-width: 1.4; }
+.solis-cabinet-notch { fill: #2B2B2B; stroke: #8C8C8C; stroke-width: 0.6; }
+.solis-cabinet-socket { fill: #4A4A4A; }
+.solis-cabinet-plug { fill: #3A3A3A; stroke: #8A8A8A; stroke-width: 1; }
+.solis-cabinet-led { fill: #8F8F8F; }
+.solis-cabinet-front { stroke: #C4C4C4; stroke-width: 0.8; }
+.solis-cabinet-mark { fill: #A8A8A8; }
+.solis-cabinet-window { fill: #EBEBEB; }
+.solis-cabinet-window-edge { fill: none; stroke: #BDBDBD; stroke-width: 0.8; }
+.solis-cabinet-level { fill: rgba(0, 0, 0, 0.45); }
+
+.solis-cabinet-label {
+    fill: #1E1E1E;
+    font-family: inherit;
+    font-size: 38px;
+    font-weight: bold;
+    paint-order: stroke;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 3px;
+}
+
+.solis-cabinet-percent {
+    font-size: 22px;
+    font-weight: normal;
+}
+
+.solis-cabinet-arrow { stroke: #2E2E2E; stroke-width: 1.2; stroke-linejoin: round; }

@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "code": "0",
+  "msg": "success",
+  "data": {
+    "id": "1308675217947000002",
+    "sn": "1033160000NOBAT1",
+    "state": 2,
+    "pac": 750,
+    "pacStr": "W",
+    "eToday": 3.2,
+    "eTodayStr": "kWh"
+  }
+}

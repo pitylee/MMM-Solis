@@ -1,0 +1,6 @@
+{
+  "success": true,
+  "code": "0",
+  "msg": "success",
+  "data": { "page": { "records": [], "total": 0, "size": 20, "current": 1, "pages": 0 } }
+}

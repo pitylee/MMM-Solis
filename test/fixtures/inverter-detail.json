@@ -1,0 +1,29 @@
+{
+  "success": true,
+  "code": "0",
+  "msg": "success",
+  "data": {
+    "id": "1308675217947000001",
+    "sn": "1033160000TEST01",
+    "state": 1,
+    "dataTimestamp": "1780308000000",
+    "pac": 6.85,
+    "pacStr": "kW",
+    "pow1": 1850.0,
+    "pow2": 1790.0,
+    "pow3": 1810.0,
+    "pow4": 1750.0,
+    "batteryCapacitySoc": 76.0,
+    "batteryPower": 1.2,
+    "batteryPowerStr": "kW",
+    "storageBatteryCurrent": 2.4,
+    "psum": 3.1,
+    "psumStr": "kW",
+    "familyLoadPower": 2.35,
+    "familyLoadPowerStr": "kW",
+    "eToday": 41.3,
+    "eTodayStr": "kWh",
+    "eTotal": 12.84,
+    "eTotalStr": "MWh"
+  }
+}

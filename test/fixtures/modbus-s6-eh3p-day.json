@@ -1,0 +1,18 @@
+{
+  "_comment": "Solis S6-EH3P hybrid input registers (fc 4) on a sunny day. 32-bit values high word first. PV 7.2 kW, export 3.1 kW, battery charging 1.2 kW (direction 0), load 2.35 kW, 41.3 kWh today, 12840 kWh total, status 3 Generating.",
+  "input": {
+    "33029": 0,
+    "33030": 12840,
+    "33035": 413,
+    "33057": 0,
+    "33058": 7200,
+    "33095": 3,
+    "33130": 0,
+    "33131": 3100,
+    "33135": 0,
+    "33139": 76,
+    "33147": 2350,
+    "33149": 0,
+    "33150": 1200
+  }
+}

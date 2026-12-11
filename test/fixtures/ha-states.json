@@ -1,0 +1,90 @@
+{
+  "sensor.solis_pv_total_power": {
+    "entity_id": "sensor.solis_pv_total_power",
+    "state": "7200",
+    "attributes": {
+      "unit_of_measurement": "W",
+      "friendly_name": "sensor.solis_pv_total_power"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_house_load": {
+    "entity_id": "sensor.solis_house_load",
+    "state": "2350",
+    "attributes": {
+      "unit_of_measurement": "W",
+      "friendly_name": "sensor.solis_house_load"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_meter_active_power": {
+    "entity_id": "sensor.solis_meter_active_power",
+    "state": "3100",
+    "attributes": {
+      "unit_of_measurement": "W",
+      "friendly_name": "sensor.solis_meter_active_power"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_battery_power": {
+    "entity_id": "sensor.solis_battery_power",
+    "state": "1200",
+    "attributes": {
+      "unit_of_measurement": "W",
+      "friendly_name": "sensor.solis_battery_power"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_battery_charge_direction": {
+    "entity_id": "sensor.solis_battery_charge_direction",
+    "state": "0",
+    "attributes": {
+      "friendly_name": "sensor.solis_battery_charge_direction"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_battery_soc": {
+    "entity_id": "sensor.solis_battery_soc",
+    "state": "76",
+    "attributes": {
+      "unit_of_measurement": "%",
+      "friendly_name": "sensor.solis_battery_soc"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_inverter_status": {
+    "entity_id": "sensor.solis_inverter_status",
+    "state": "Generating",
+    "attributes": {
+      "friendly_name": "sensor.solis_inverter_status"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_power_generation_today": {
+    "entity_id": "sensor.solis_power_generation_today",
+    "state": "41.3",
+    "attributes": {
+      "unit_of_measurement": "kWh",
+      "friendly_name": "sensor.solis_power_generation_today"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.solis_power_generation_total": {
+    "entity_id": "sensor.solis_power_generation_total",
+    "state": "12840",
+    "attributes": {
+      "unit_of_measurement": "kWh",
+      "friendly_name": "sensor.solis_power_generation_total"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  }
+}

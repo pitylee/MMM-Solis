@@ -1,0 +1,101 @@
+{
+  "sensor.house_pv_total_power": {
+    "entity_id": "sensor.house_pv_total_power",
+    "state": "3.15",
+    "attributes": {
+      "unit_of_measurement": "kW",
+      "friendly_name": "sensor.house_pv_total_power"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_load_l1": {
+    "entity_id": "sensor.house_load_l1",
+    "state": "400",
+    "attributes": {
+      "unit_of_measurement": "W",
+      "friendly_name": "sensor.house_load_l1"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_load_l2": {
+    "entity_id": "sensor.house_load_l2",
+    "state": "0.5",
+    "attributes": {
+      "unit_of_measurement": "kW",
+      "friendly_name": "sensor.house_load_l2"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_load_l3": {
+    "entity_id": "sensor.house_load_l3",
+    "state": "unavailable",
+    "attributes": {
+      "unit_of_measurement": "kW",
+      "friendly_name": "sensor.house_load_l3"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_meter_active_power": {
+    "entity_id": "sensor.house_meter_active_power",
+    "state": "-2.3",
+    "attributes": {
+      "unit_of_measurement": "kW",
+      "friendly_name": "sensor.house_meter_active_power"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_battery_power": {
+    "entity_id": "sensor.house_battery_power",
+    "state": "-0.9",
+    "attributes": {
+      "unit_of_measurement": "kW",
+      "friendly_name": "sensor.house_battery_power"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_battery_soc": {
+    "entity_id": "sensor.house_battery_soc",
+    "state": "41",
+    "attributes": {
+      "unit_of_measurement": "%",
+      "friendly_name": "sensor.house_battery_soc"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_inverter_status": {
+    "entity_id": "sensor.house_inverter_status",
+    "state": "Grid Overvoltage",
+    "attributes": {
+      "friendly_name": "sensor.house_inverter_status"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_power_generation_today": {
+    "entity_id": "sensor.house_power_generation_today",
+    "state": "2150",
+    "attributes": {
+      "unit_of_measurement": "Wh",
+      "friendly_name": "sensor.house_power_generation_today"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  },
+  "sensor.house_power_generation_total": {
+    "entity_id": "sensor.house_power_generation_total",
+    "state": "9.8765",
+    "attributes": {
+      "unit_of_measurement": "MWh",
+      "friendly_name": "sensor.house_power_generation_total"
+    },
+    "last_changed": "2026-12-11T13:05:00+00:00",
+    "last_updated": "2026-12-11T13:05:00+00:00"
+  }
+}

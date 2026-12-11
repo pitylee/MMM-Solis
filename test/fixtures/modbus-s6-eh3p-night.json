@@ -1,0 +1,18 @@
+{
+  "_comment": "Solis S6-EH3P hybrid input registers at night. Grid import 1.2 kW as a negative S32 (0xFFFF 0xFB50). Battery discharging 0.4 kW: direction 1 and, as Pho3niX90/solis_modbus notes for S6-EH3P firmware, an already signed battery power (0xFFFF 0xFE70). Total 70000 kWh spans both words (1 * 65536 + 4464). Status 15 Normal Running.",
+  "input": {
+    "33029": 1,
+    "33030": 4464,
+    "33035": 413,
+    "33057": 0,
+    "33058": 0,
+    "33095": 15,
+    "33130": 65535,
+    "33131": 64336,
+    "33135": 1,
+    "33139": 31,
+    "33147": 1600,
+    "33149": 65535,
+    "33150": 65136
+  }
+}

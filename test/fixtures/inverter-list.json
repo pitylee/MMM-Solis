@@ -1,0 +1,17 @@
+{
+  "success": true,
+  "code": "0",
+  "msg": "success",
+  "data": {
+    "inverterStatusVo": { "all": 1, "normal": 1, "fault": 0, "offline": 0, "mppt": 0 },
+    "page": {
+      "records": [
+        { "id": "1308675217947000001", "sn": "1033160000TEST01", "stationId": "1298491919449000001", "stationName": "Test site", "state": 1, "power": 20, "powerStr": "kW" }
+      ],
+      "total": 1,
+      "size": 20,
+      "current": 1,
+      "pages": 1
+    }
+  }
+}
